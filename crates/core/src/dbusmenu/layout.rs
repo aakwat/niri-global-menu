@@ -2,9 +2,7 @@ use std::collections::HashMap;
 
 use zbus::OwnedVariant;
 
-use super::{MenuEntry, MenuItem};
-
-const MAX_LABEL_CHARS: usize = 128;
+use crate::menu::{ItemAction, MenuEntry, MenuItem, sanitize_label};
 
 pub(super) type RawLayout = (i32, HashMap<String, OwnedVariant>, Vec<OwnedVariant>);
 
@@ -43,19 +41,10 @@ fn item(raw: OwnedVariant) -> Option<MenuItem> {
     return Some(MenuItem::Separator);
   }
   Some(MenuItem::Entry(MenuEntry {
-    id,
     label: sanitize_label(properties.text("label").unwrap_or_default()),
     enabled: properties.flag("enabled").unwrap_or(true),
     checked: properties.checked(),
+    action: Some(ItemAction::DBusMenu { id }),
     children: children.into_iter().filter_map(item).collect(),
   }))
-}
-
-fn sanitize_label(untrusted: &str) -> String {
-  let printable: String = untrusted.chars().filter(|character| !character.is_control()).collect();
-  strip_mnemonics(&printable).chars().take(MAX_LABEL_CHARS).collect()
-}
-
-fn strip_mnemonics(label: &str) -> String {
-  label.replace("__", "\0").replace('_', "").replace('\0', "_")
 }

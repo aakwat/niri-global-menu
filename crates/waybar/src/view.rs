@@ -1,6 +1,6 @@
 use niri_global_menu_core::{
   appmenu::MenuRef,
-  dbusmenu::{MenuEntry, MenuItem},
+  menu::{MenuEntry, MenuItem},
   session::ShownMenu,
 };
 use waybar_cffi::gtk::{self, prelude::*};
@@ -42,11 +42,11 @@ fn widget_for(item: &MenuItem, source: &MenuRef) -> gtk::MenuItem {
   };
   let widget = labelled(entry);
   widget.set_sensitive(entry.enabled);
-  if entry.children.is_empty() {
-    let (source, item_id) = (source.clone(), entry.id);
-    widget.connect_activate(move |_| activate(source.clone(), item_id));
-  } else {
+  if !entry.children.is_empty() {
     widget.set_submenu(Some(&submenu_of(entry, source)));
+  } else if let Some(action) = entry.action.clone() {
+    let source = source.clone();
+    widget.connect_activate(move |_| activate(source.clone(), action.clone()));
   }
   widget
 }

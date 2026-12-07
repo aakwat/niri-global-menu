@@ -6,9 +6,15 @@ pub enum MenuItem {
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct MenuEntry {
-  pub id: i32,
   pub label: String,
   pub enabled: bool,
   pub checked: Option<bool>,
+  pub action: Option<ItemAction>,
   pub children: Vec<MenuItem>,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum ItemAction {
+  DBusMenu { id: i32 },
+  Gtk { name: String, target: Option<String> },
 }

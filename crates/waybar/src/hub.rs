@@ -7,6 +7,7 @@ use async_channel::{Receiver, Sender};
 use niri_global_menu_core::{
   Result,
   appmenu::MenuRef,
+  menu::ItemAction,
   session::{Activator, Session, ShownMenu},
 };
 
@@ -37,12 +38,12 @@ pub fn subscribe() -> Receiver<Menu> {
   receiver
 }
 
-pub fn activate(source: MenuRef, item_id: i32) {
+pub fn activate(source: MenuRef, action: ItemAction) {
   let Some(activator) = hub().activator.clone() else {
     return;
   };
   thread::spawn(move || {
-    if let Err(error) = activator.activate(&source, item_id) {
+    if let Err(error) = activator.activate(&source, &action) {
       eprintln!("niri-global-menu: {error}");
     }
   });

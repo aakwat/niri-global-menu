@@ -3,7 +3,10 @@ use std::thread;
 use zbus::{Connection, MatchRule, MessageStream, export::ordered_stream::OrderedStreamExt, message};
 
 use super::proxy::INTERFACE;
-use crate::{Result, appmenu::MenuRef};
+use crate::{
+  Result,
+  appmenu::{MenuRef, Protocol},
+};
 
 pub fn forward_menu_changes(connection: &Connection, on_change: impl Fn(MenuRef) + Send + 'static) -> Result<()> {
   let mut signals = zbus::block_on(subscribe(connection))?;
@@ -32,5 +35,6 @@ fn origin_of(signal: &zbus::Message) -> Option<MenuRef> {
   Some(MenuRef {
     service: header.sender()?.to_owned().into(),
     path: header.path()?.to_owned().into(),
+    protocol: Protocol::DBusMenu,
   })
 }

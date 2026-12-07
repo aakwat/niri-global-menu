@@ -1,0 +1,76 @@
+use std::collections::HashMap;
+
+use zbus::OwnedVariant;
+
+use super::{
+  fetch::{Menus, action_name, section_of, submenu_of, text},
+  proxy::{ActionState, Attributes, MenuId},
+};
+use crate::menu::{ItemAction, MenuEntry, MenuItem, sanitize_label};
+
+const LABEL: &str = "label";
+const ACTION: &str = "action";
+const TARGET: &str = "target";
+
+pub(super) struct Tree<'a> {
+  pub(super) menus: &'a Menus,
+  pub(super) states: &'a HashMap<String, ActionState>,
+}
+
+impl Tree<'_> {
+  pub(super) fn items_of(&self, menu: MenuId, depth: usize) -> Vec<MenuItem> {
+    let mut items = Vec::new();
+    let Some(deeper) = depth.checked_sub(1) else {
+      return items;
+    };
+    for attributes in self.menus.get(&menu).into_iter().flatten() {
+      if let Some(section) = section_of(attributes) {
+        let section_items = self.items_of(section, deeper);
+        if !items.is_empty() && !section_items.is_empty() {
+          items.push(MenuItem::Separator);
+        }
+        items.extend(section_items);
+      } else if let Some(entry) = self.entry(attributes, deeper) {
+        items.push(MenuItem::Entry(entry));
+      }
+    }
+    items
+  }
+
+  fn entry(&self, attributes: &Attributes, depth: usize) -> Option<MenuEntry> {
+    let label = sanitize_label(text(attributes, LABEL)?);
+    if let Some(submenu) = submenu_of(attributes) {
+      return Some(MenuEntry {
+        label,
+        enabled: true,
+        checked: None,
+        action: None,
+        children: self.items_of(submenu, depth),
+      });
+    }
+    let name = action_name(attributes, ACTION)?;
+    let target = match attributes.get(TARGET) {
+      Some(target) => Some(target.downcast_ref::<&str>().ok()?.to_owned()),
+      None => None,
+    };
+    let state = self.states.get(name);
+    Some(MenuEntry {
+      label,
+      enabled: state.is_some_and(|(enabled, ..)| *enabled),
+      checked: state.and_then(|(_, _, state)| checked(state.first()?, target.as_deref())),
+      action: Some(ItemAction::Gtk {
+        name: name.to_owned(),
+        target,
+      }),
+      children: Vec::new(),
+    })
+  }
+}
+
+fn checked(state: &OwnedVariant, target: Option<&str>) -> Option<bool> {
+  if let Ok(on) = state.downcast_ref::<bool>() {
+    return Some(on);
+  }
+  let selected: &str = state.downcast_ref().ok()?;
+  Some(Some(selected) == target)
+}

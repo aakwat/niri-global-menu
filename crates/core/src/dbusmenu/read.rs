@@ -1,11 +1,14 @@
 use zbus::Connection;
 
 use super::{
-  MenuItem,
   layout::children_of,
   proxy::{DBusMenuProxy, connect},
 };
-use crate::{Result, appmenu::MenuRef};
+use crate::{
+  Result,
+  appmenu::MenuRef,
+  menu::{ItemAction, MenuEntry, MenuItem},
+};
 
 const ROOT: i32 = 0;
 const ONE_LEVEL: i32 = 1;
@@ -23,8 +26,12 @@ pub fn read_menu(connection: &Connection, menu: &MenuRef) -> Result<Vec<MenuItem
 async fn prime(connection: &Connection, menu: &MenuRef) -> zbus::Result<()> {
   let proxy = connect(connection, menu).await?;
   for item in layout(&proxy, ONE_LEVEL).await? {
-    if let MenuItem::Entry(entry) = item {
-      let _ = proxy.about_to_show(entry.id).await;
+    if let MenuItem::Entry(MenuEntry {
+      action: Some(ItemAction::DBusMenu { id }),
+      ..
+    }) = item
+    {
+      let _ = proxy.about_to_show(id).await;
     }
   }
   Ok(())

@@ -1,6 +1,10 @@
 use zbus::Connection;
 
-use crate::{Result, appmenu::MenuRef, dbusmenu::activate};
+use crate::{
+  Result,
+  appmenu::MenuRef,
+  menu::{ItemAction, activate},
+};
 
 #[derive(Clone)]
 pub struct Activator {
@@ -12,7 +16,7 @@ impl Activator {
     Self { connection }
   }
 
-  pub fn activate(&self, menu: &MenuRef, item_id: i32) -> Result<()> {
-    activate(&self.connection, menu, item_id)
+  pub fn activate(&self, menu: &MenuRef, action: &ItemAction) -> Result<()> {
+    activate(&self.connection, menu, action)
   }
 }

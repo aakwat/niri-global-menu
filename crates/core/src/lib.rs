@@ -1,8 +1,10 @@
 #![forbid(unsafe_code)]
 
 pub mod appmenu;
-pub mod dbusmenu;
+mod dbusmenu;
 mod error;
+mod gtkmenu;
+pub mod menu;
 pub mod niri;
 pub mod session;
 

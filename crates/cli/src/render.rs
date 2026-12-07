@@ -1,28 +1,36 @@
 use std::fmt::Write;
 
-use niri_global_menu_core::dbusmenu::{MenuEntry, MenuItem};
+use niri_global_menu_core::menu::{ItemAction, MenuEntry, MenuItem};
 
 const BAR_SPACING: &str = "   ";
 const INDENT: &str = "  ";
 
 pub fn render(items: &[MenuItem]) -> String {
   let mut out = bar(items);
-  write_items(&mut out, items, 0);
+  write_items(&mut out, items, 0, &mut 0);
   out
+}
+
+/// Returns the actions in the order `render` numbers them, starting at 1.
+pub fn numbered_actions(items: &[MenuItem]) -> Vec<&ItemAction> {
+  let mut actions = Vec::new();
+  for entry in items.iter().filter_map(as_entry) {
+    actions.extend(&entry.action);
+    actions.extend(numbered_actions(&entry.children));
+  }
+  actions
 }
 
 fn bar(items: &[MenuItem]) -> String {
   let labels: Vec<&str> = items
     .iter()
-    .filter_map(|item| match item {
-      MenuItem::Entry(entry) => Some(entry.label.as_str()),
-      MenuItem::Separator => None,
-    })
+    .filter_map(as_entry)
+    .map(|entry| entry.label.as_str())
     .collect();
   labels.join(BAR_SPACING)
 }
 
-fn write_items(out: &mut String, items: &[MenuItem], depth: usize) {
+fn write_items(out: &mut String, items: &[MenuItem], depth: usize, numbered: &mut usize) {
   let indent = INDENT.repeat(depth);
   for item in items {
     match item {
@@ -30,19 +38,30 @@ fn write_items(out: &mut String, items: &[MenuItem], depth: usize) {
         let _ = write!(out, "\n{indent}────");
       }
       MenuItem::Entry(entry) => {
-        let _ = write!(out, "\n{indent}{}", entry_line(entry));
-        write_items(out, &entry.children, depth + 1);
+        let _ = write!(out, "\n{indent}{}", entry_line(entry, numbered));
+        write_items(out, &entry.children, depth + 1, numbered);
       }
     }
   }
 }
 
-fn entry_line(entry: &MenuEntry) -> String {
+fn entry_line(entry: &MenuEntry, numbered: &mut usize) -> String {
   let mark = match entry.checked {
     Some(true) => "[x] ",
     Some(false) => "[ ] ",
     None => "",
   };
   let state = if entry.enabled { "" } else { "  (disabled)" };
-  format!("{mark}{}{state}  #{}", entry.label, entry.id)
+  let number = entry.action.as_ref().map_or_else(String::new, |_| {
+    *numbered += 1;
+    format!("  #{numbered}")
+  });
+  format!("{mark}{}{state}{number}", entry.label)
+}
+
+fn as_entry(item: &MenuItem) -> Option<&MenuEntry> {
+  match item {
+    MenuItem::Entry(entry) => Some(entry),
+    MenuItem::Separator => None,
+  }
 }

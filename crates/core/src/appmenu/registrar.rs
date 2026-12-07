@@ -2,7 +2,7 @@ use std::sync::Arc;
 
 use zbus::{Connection, OwnedObjectPath, fdo, interface, message::Header, names::UniqueName};
 
-use super::{MenuRef, MenuRegistry};
+use super::{MenuRef, MenuRegistry, Protocol};
 
 pub(super) type OnChange = Arc<dyn Fn() + Send + Sync>;
 
@@ -36,6 +36,7 @@ impl Registrar {
     let menu = MenuRef {
       service: service.into(),
       path: menu_object_path,
+      protocol: Protocol::DBusMenu,
     };
     self.registry.register(pid, window_id, menu);
     (self.on_change)();

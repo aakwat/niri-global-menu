@@ -7,7 +7,8 @@ use super::{Activator, ShownMenu, Update};
 use crate::{
   Error, Result,
   appmenu::{MenuLocator, MenuRef},
-  dbusmenu::{forward_menu_changes, prime_menu, read_menu},
+  dbusmenu::forward_menu_changes,
+  menu::{prime_menu, read_menu},
   niri::{FocusChanges, FocusedWindow},
 };
 

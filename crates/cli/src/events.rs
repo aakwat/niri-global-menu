@@ -7,7 +7,7 @@ use niri_global_menu_core::{
 
 pub enum Event {
   Update(Update),
-  Activate(i32),
+  Activate(usize),
 }
 
 pub fn forward_updates(mut session: Session, events: Sender<Result<Event>>) {
@@ -22,11 +22,11 @@ pub fn forward_updates(mut session: Session, events: Sender<Result<Event>>) {
   });
 }
 
-pub fn forward_typed_item_ids(events: Sender<Result<Event>>) {
+pub fn forward_typed_item_numbers(events: Sender<Result<Event>>) {
   thread::spawn(move || {
     for line in io::stdin().lines().map_while(io::Result::ok) {
-      let Ok(item_id) = line.trim().parse() else { continue };
-      if events.send(Ok(Event::Activate(item_id))).is_err() {
+      let Ok(number) = line.trim().parse() else { continue };
+      if events.send(Ok(Event::Activate(number))).is_err() {
         break;
       }
     }

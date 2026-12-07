@@ -1,4 +1,4 @@
-use crate::{appmenu::MenuRef, dbusmenu::MenuItem, niri::FocusedWindow};
+use crate::{appmenu::MenuRef, menu::MenuItem, niri::FocusedWindow};
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct ShownMenu {

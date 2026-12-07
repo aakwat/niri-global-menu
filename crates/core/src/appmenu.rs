@@ -10,5 +10,5 @@ mod registry;
 mod service;
 
 pub use locator::MenuLocator;
-pub use menu_ref::MenuRef;
+pub use menu_ref::{MenuRef, Protocol};
 use registry::MenuRegistry;

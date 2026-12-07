@@ -14,6 +14,9 @@ pub enum Error {
   #[error("the menu registrar stopped before it started serving")]
   RegistrarStopped,
 
+  #[error("the item does not belong to this menu")]
+  ForeignAction,
+
   #[error("the menu session ended")]
   SessionEnded,
 }
