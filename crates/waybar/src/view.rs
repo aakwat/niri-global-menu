@@ -62,6 +62,7 @@ fn labelled(entry: &MenuEntry) -> gtk::MenuItem {
 
 fn submenu_of(entry: &MenuEntry, source: &MenuRef) -> gtk::Menu {
   let submenu = gtk::Menu::new();
+  submenu.style_context().add_class(STYLE_CLASS);
   append_items(&submenu, &entry.children, source);
   submenu.show_all();
   submenu
