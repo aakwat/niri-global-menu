@@ -5,13 +5,13 @@ use niri_ipc::{Event, Request, Response, socket::Socket};
 use super::{FocusedWindow, tracker::FocusTracker};
 use crate::{Error, Result};
 
-pub struct FocusChanges {
+pub(crate) struct FocusChanges {
   read_event: Box<dyn FnMut() -> io::Result<Event> + Send>,
   tracker: FocusTracker,
 }
 
 impl FocusChanges {
-  pub fn connect() -> Result<Self> {
+  pub(crate) fn connect() -> Result<Self> {
     let mut socket = Socket::connect()?;
     match socket.send(Request::EventStream)? {
       Ok(Response::Handled) => Ok(Self {

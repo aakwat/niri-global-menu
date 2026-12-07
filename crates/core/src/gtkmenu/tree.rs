@@ -6,11 +6,12 @@ use super::{
   fetch::{Menus, action_name, section_of, submenu_of, text},
   proxy::{ActionState, Attributes, MenuId},
 };
-use crate::menu::{ItemAction, MenuEntry, MenuItem, sanitize_label};
+use crate::menu::{ItemAction, MenuEntry, MenuItem, sanitize_label, shortcut_text};
 
 const LABEL: &str = "label";
 const ACTION: &str = "action";
 const TARGET: &str = "target";
+const ACCELERATOR: &str = "accel";
 
 pub(super) struct Tree<'a> {
   pub(super) menus: &'a Menus,
@@ -44,6 +45,7 @@ impl Tree<'_> {
         label,
         enabled: true,
         checked: None,
+        shortcut: None,
         action: None,
         children: self.items_of(submenu, depth),
       });
@@ -58,6 +60,7 @@ impl Tree<'_> {
       label,
       enabled: state.is_some_and(|(enabled, ..)| *enabled),
       checked: state.and_then(|(_, _, state)| checked(state.first()?, target.as_deref())),
+      shortcut: text(attributes, ACCELERATOR).and_then(|accelerator| shortcut_text(keys_of(accelerator))),
       action: Some(ItemAction::Gtk {
         name: name.to_owned(),
         target,
@@ -65,6 +68,11 @@ impl Tree<'_> {
       children: Vec::new(),
     })
   }
+}
+
+// A GTK accelerator wraps each modifier in angle brackets, as in "<Primary><Shift>s".
+fn keys_of(accelerator: &str) -> impl Iterator<Item = &str> {
+  accelerator.split(['<', '>']).filter(|key| !key.is_empty())
 }
 
 fn checked(state: &OwnedVariant, target: Option<&str>) -> Option<bool> {

@@ -14,11 +14,11 @@ const ROOT: i32 = 0;
 const ONE_LEVEL: i32 = 1;
 const ALL_LEVELS: i32 = -1;
 
-pub fn prime_menu(connection: &Connection, menu: &MenuRef) -> Result<()> {
+pub(crate) fn prime_menu(connection: &Connection, menu: &MenuRef) -> Result<()> {
   Ok(zbus::block_on(prime(connection, menu))?)
 }
 
-pub fn read_menu(connection: &Connection, menu: &MenuRef) -> Result<Vec<MenuItem>> {
+pub(crate) fn read_menu(connection: &Connection, menu: &MenuRef) -> Result<Vec<MenuItem>> {
   Ok(zbus::block_on(read(connection, menu))?)
 }
 

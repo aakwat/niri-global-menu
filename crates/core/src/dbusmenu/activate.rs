@@ -5,7 +5,7 @@ use crate::{Result, appmenu::MenuRef};
 
 const CLICKED: &str = "clicked";
 
-pub fn activate(connection: &Connection, menu: &MenuRef, item_id: i32) -> Result<()> {
+pub(crate) fn activate(connection: &Connection, menu: &MenuRef, item_id: i32) -> Result<()> {
   Ok(zbus::block_on(send_click(connection, menu, item_id))?)
 }
 

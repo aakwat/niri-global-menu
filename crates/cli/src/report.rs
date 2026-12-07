@@ -1,11 +1,8 @@
-use niri_global_menu_core::{
-  niri::FocusedWindow,
-  session::{Activator, ShownMenu},
-};
+use niri_global_menu_core::session::{Activator, FocusedWindow, ShownMenu};
 
 use crate::render::{numbered_actions, render};
 
-pub fn focus(window: Option<&FocusedWindow>) -> String {
+pub(crate) fn focus(window: Option<&FocusedWindow>) -> String {
   let Some(window) = window else {
     return "focused: none".to_owned();
   };
@@ -17,11 +14,11 @@ pub fn focus(window: Option<&FocusedWindow>) -> String {
   )
 }
 
-pub fn menu(menu: Option<&ShownMenu>) -> String {
+pub(crate) fn menu(menu: Option<&ShownMenu>) -> String {
   menu.map_or_else(|| "(no menu)".to_owned(), |menu| render(&menu.items))
 }
 
-pub fn activation(menu: Option<&ShownMenu>, number: usize, activator: &Activator) -> String {
+pub(crate) fn activation(menu: Option<&ShownMenu>, number: usize, activator: &Activator) -> String {
   let Some(menu) = menu else {
     return "no menu has been shown yet".to_owned();
   };

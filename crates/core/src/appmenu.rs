@@ -9,6 +9,7 @@ mod registrar;
 mod registry;
 mod service;
 
-pub use locator::MenuLocator;
-pub use menu_ref::{MenuRef, Protocol};
+pub(crate) use locator::MenuLocator;
+pub use menu_ref::MenuRef;
+pub(crate) use menu_ref::Protocol;
 use registry::MenuRegistry;

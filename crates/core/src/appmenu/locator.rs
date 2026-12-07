@@ -5,7 +5,7 @@ use super::{
 };
 use crate::{Result, niri::FocusedWindow};
 
-pub struct MenuLocator {
+pub(crate) struct MenuLocator {
   connection: Connection,
   registry: MenuRegistry,
   pids: PidCache,
@@ -13,7 +13,7 @@ pub struct MenuLocator {
 }
 
 impl MenuLocator {
-  pub fn start(on_change: impl Fn() + Send + Sync + 'static) -> Result<Self> {
+  pub(crate) fn start(on_change: impl Fn() + Send + Sync + 'static) -> Result<Self> {
     let registry = MenuRegistry::default();
     let connection = spawn_registrar(registry.clone(), on_change)?;
     Ok(Self {
@@ -24,11 +24,11 @@ impl MenuLocator {
     })
   }
 
-  pub fn connection(&self) -> &Connection {
+  pub(crate) fn connection(&self) -> &Connection {
     &self.connection
   }
 
-  pub fn locate(&mut self, window: &FocusedWindow) -> Result<Option<MenuRef>> {
+  pub(crate) fn locate(&mut self, window: &FocusedWindow) -> Result<Option<MenuRef>> {
     let Some(pid) = window.pid else {
       return Ok(None);
     };

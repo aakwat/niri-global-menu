@@ -9,6 +9,7 @@ pub struct MenuEntry {
   pub label: String,
   pub enabled: bool,
   pub checked: Option<bool>,
+  pub shortcut: Option<String>,
   pub action: Option<ItemAction>,
   pub children: Vec<MenuItem>,
 }

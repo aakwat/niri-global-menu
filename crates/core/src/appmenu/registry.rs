@@ -13,12 +13,12 @@ struct Registration {
 type ByPid = HashMap<u32, Vec<Registration>>;
 
 #[derive(Clone, Default)]
-pub struct MenuRegistry {
+pub(super) struct MenuRegistry {
   by_pid: Arc<Mutex<ByPid>>,
 }
 
 impl MenuRegistry {
-  pub fn menu_for_pid(&self, pid: u32) -> Option<MenuRef> {
+  pub(super) fn menu_for_pid(&self, pid: u32) -> Option<MenuRef> {
     match self.lock().get(&pid)?.as_slice() {
       [only] => Some(only.menu.clone()),
       // Several registered windows in one process cannot be told apart by

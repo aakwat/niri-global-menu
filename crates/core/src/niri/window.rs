@@ -6,7 +6,7 @@ pub struct FocusedWindow {
   pub app_id: Option<String>,
   pub pid: Option<u32>,
   /// Every window of the same process, this one included, oldest first.
-  pub process_windows: Vec<u64>,
+  pub(crate) process_windows: Vec<u64>,
 }
 
 impl FocusedWindow {

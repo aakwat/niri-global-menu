@@ -6,8 +6,7 @@ use std::{
 use async_channel::{Receiver, Sender};
 use niri_global_menu_core::{
   Result,
-  appmenu::MenuRef,
-  menu::ItemAction,
+  menu::{ItemAction, MenuRef},
   session::{Activator, Session, ShownMenu},
 };
 
@@ -26,7 +25,7 @@ static HUB: Mutex<Hub> = Mutex::new(Hub {
 });
 static WORKER: Once = Once::new();
 
-pub fn subscribe() -> Receiver<Menu> {
+pub(crate) fn subscribe() -> Receiver<Menu> {
   WORKER.call_once(|| {
     thread::spawn(run_worker);
   });
@@ -38,7 +37,7 @@ pub fn subscribe() -> Receiver<Menu> {
   receiver
 }
 
-pub fn activate(source: MenuRef, action: ItemAction) {
+pub(crate) fn activate(source: MenuRef, action: ItemAction) {
   let Some(activator) = hub().activator.clone() else {
     return;
   };

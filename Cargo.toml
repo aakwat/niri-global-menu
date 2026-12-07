@@ -6,6 +6,9 @@ members = ["crates/cli", "crates/core", "crates/waybar"]
 version = "0.1.0"
 edition = "2024"
 
+[workspace.lints.rust]
+unreachable_pub = "warn"
+
 [profile.release]
 lto = "thin"
 codegen-units = 1

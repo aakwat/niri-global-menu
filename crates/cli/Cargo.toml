@@ -3,5 +3,8 @@ name = "niri-global-menu"
 version.workspace = true
 edition.workspace = true
 
+[lints]
+workspace = true
+
 [dependencies]
 niri-global-menu-core = { path = "../core" }

@@ -5,14 +5,14 @@ use niri_global_menu_core::menu::{ItemAction, MenuEntry, MenuItem};
 const BAR_SPACING: &str = "   ";
 const INDENT: &str = "  ";
 
-pub fn render(items: &[MenuItem]) -> String {
+pub(crate) fn render(items: &[MenuItem]) -> String {
   let mut out = bar(items);
   write_items(&mut out, items, 0, &mut 0);
   out
 }
 
 /// Returns the actions in the order `render` numbers them, starting at 1.
-pub fn numbered_actions(items: &[MenuItem]) -> Vec<&ItemAction> {
+pub(crate) fn numbered_actions(items: &[MenuItem]) -> Vec<&ItemAction> {
   let mut actions = Vec::new();
   for entry in items.iter().filter_map(as_entry) {
     actions.extend(&entry.action);
@@ -56,7 +56,11 @@ fn entry_line(entry: &MenuEntry, numbered: &mut usize) -> String {
     *numbered += 1;
     format!("  #{numbered}")
   });
-  format!("{mark}{}{state}{number}", entry.label)
+  let shortcut = entry
+    .shortcut
+    .as_ref()
+    .map_or_else(String::new, |shortcut| format!("  ({shortcut})"));
+  format!("{mark}{}{shortcut}{state}{number}", entry.label)
 }
 
 fn as_entry(item: &MenuItem) -> Option<&MenuEntry> {

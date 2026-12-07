@@ -3,12 +3,12 @@ use waybar_cffi::{InitInfo, Module, gtk::glib};
 
 use crate::{hub::subscribe, view::MenuBarView};
 
-pub struct GlobalMenu {
+pub(crate) struct GlobalMenu {
   rendering: glib::JoinHandle<()>,
 }
 
 #[derive(Deserialize)]
-pub struct Config {}
+pub(crate) struct Config {}
 
 impl Module for GlobalMenu {
   type Config = Config;

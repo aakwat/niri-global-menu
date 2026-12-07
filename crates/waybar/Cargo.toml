@@ -6,6 +6,9 @@ edition.workspace = true
 [lib]
 crate-type = ["cdylib"]
 
+[lints]
+workspace = true
+
 [dependencies]
 async-channel = "2.5.0"
 niri-global-menu-core = { path = "../core" }
