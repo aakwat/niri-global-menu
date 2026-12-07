@@ -7,8 +7,6 @@ use waybar_cffi::gtk::{self, prelude::*};
 use crate::hub::activate;
 
 const STYLE_CLASS: &str = "global-menu";
-const SHORTCUT_CLASS: &str = "shortcut";
-const SHORTCUT_GAP: i32 = 24;
 
 pub(crate) struct MenuBarView {
   menubar: gtk::MenuBar,
@@ -67,17 +65,10 @@ fn toggle_or_plain(checked: Option<bool>) -> gtk::MenuItem {
   toggle.upcast()
 }
 
-fn content_of(entry: &MenuEntry) -> gtk::Box {
-  let content = gtk::Box::new(gtk::Orientation::Horizontal, SHORTCUT_GAP);
+fn content_of(entry: &MenuEntry) -> gtk::Label {
   let label = gtk::Label::new(Some(&entry.label));
   label.set_xalign(0.0);
-  content.pack_start(&label, true, true, 0);
-  if let Some(shortcut) = &entry.shortcut {
-    let hint = gtk::Label::new(Some(shortcut));
-    hint.style_context().add_class(SHORTCUT_CLASS);
-    content.pack_end(&hint, false, false, 0);
-  }
-  content
+  label
 }
 
 fn submenu_of(entry: &MenuEntry, source: &MenuRef) -> gtk::Menu {
