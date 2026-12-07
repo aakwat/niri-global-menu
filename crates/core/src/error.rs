@@ -7,6 +7,12 @@ pub enum Error {
 
   #[error("Niri rejected the request: {0}")]
   Niri(String),
+
+  #[error("D-Bus error: {0}")]
+  DBus(#[from] zbus::Error),
+
+  #[error("the menu registrar stopped before it started serving")]
+  RegistrarStopped,
 }
 
 pub type Result<T> = std::result::Result<T, Error>;

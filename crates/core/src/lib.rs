@@ -1,3 +1,4 @@
+pub mod appmenu;
 mod error;
 pub mod niri;
 
