@@ -1,0 +1,12 @@
+use std::io;
+
+#[derive(Debug, thiserror::Error)]
+pub enum Error {
+  #[error("cannot talk to Niri: {0}")]
+  Io(#[from] io::Error),
+
+  #[error("Niri rejected the request: {0}")]
+  Niri(String),
+}
+
+pub type Result<T> = std::result::Result<T, Error>;
