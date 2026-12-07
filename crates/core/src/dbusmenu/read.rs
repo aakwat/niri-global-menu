@@ -11,20 +11,27 @@ const ROOT: i32 = 0;
 const ONE_LEVEL: i32 = 1;
 const ALL_LEVELS: i32 = -1;
 
+pub fn prime_menu(connection: &Connection, menu: &MenuRef) -> Result<()> {
+  Ok(zbus::block_on(prime(connection, menu))?)
+}
+
 pub fn read_menu(connection: &Connection, menu: &MenuRef) -> Result<Vec<MenuItem>> {
   Ok(zbus::block_on(read(connection, menu))?)
 }
 
-async fn read(connection: &Connection, menu: &MenuRef) -> zbus::Result<Vec<MenuItem>> {
+// Qt fills a submenu only once it has been told the submenu is about to show.
+async fn prime(connection: &Connection, menu: &MenuRef) -> zbus::Result<()> {
   let proxy = connect(connection, menu).await?;
-
-  // Qt fills a submenu only once it has been told the submenu is about to show.
   for item in layout(&proxy, ONE_LEVEL).await? {
     if let MenuItem::Entry(entry) = item {
       let _ = proxy.about_to_show(entry.id).await;
     }
   }
-  layout(&proxy, ALL_LEVELS).await
+  Ok(())
+}
+
+async fn read(connection: &Connection, menu: &MenuRef) -> zbus::Result<Vec<MenuItem>> {
+  layout(&connect(connection, menu).await?, ALL_LEVELS).await
 }
 
 async fn layout(proxy: &DBusMenuProxy<'_>, depth: i32) -> zbus::Result<Vec<MenuItem>> {

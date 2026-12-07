@@ -7,7 +7,7 @@ use super::{Activator, ShownMenu, Update};
 use crate::{
   Error, Result,
   appmenu::{MenuLocator, MenuRef},
-  dbusmenu::{forward_menu_changes, read_menu},
+  dbusmenu::{forward_menu_changes, prime_menu, read_menu},
   niri::{FocusChanges, FocusedWindow},
 };
 
@@ -79,10 +79,17 @@ impl Session {
   }
 
   fn shown_menu(&mut self) -> Result<Option<ShownMenu>> {
-    self.located = self.locate_focused_menu()?;
+    let located = self.locate_focused_menu()?;
+    let newly_located = located != self.located;
+    self.located = located;
     let Some(source) = self.located.clone() else {
       return Ok(None);
     };
+    // LibreOffice answers every AboutToShow with a change signal, so priming
+    // on each re-read would loop forever.
+    if newly_located {
+      let _ = prime_menu(self.menus.connection(), &source);
+    }
     let items = read_menu(self.menus.connection(), &source).ok();
     Ok(items.map(|items| ShownMenu { source, items }))
   }
