@@ -14,7 +14,9 @@
           clippy
           rustfmt
           rust-analyzer
+          pkg-config
         ];
+        buildInputs = [ pkgs.gtk3 ];
         RUST_SRC_PATH = pkgs.rustPlatform.rustLibSrc;
       };
     }) inputs.nixpkgs.legacyPackages;
