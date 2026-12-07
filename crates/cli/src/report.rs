@@ -1,7 +1,7 @@
 use niri_global_menu_core::{
-  appmenu::{MenuLocator, MenuRef},
-  dbusmenu::{activate, read_menu},
+  appmenu::MenuRef,
   niri::FocusedWindow,
+  session::{Activator, ShownMenu},
 };
 
 use crate::render::render;
@@ -18,21 +18,15 @@ pub fn focus(window: Option<&FocusedWindow>) -> String {
   )
 }
 
-pub fn menu(menu: Option<&MenuRef>, menus: &MenuLocator) -> String {
-  let Some(menu) = menu else {
-    return "(no menu)".to_owned();
-  };
-  match read_menu(menus.connection(), menu) {
-    Ok(items) => render(&items),
-    Err(error) => format!("(no menu: {error})"),
-  }
+pub fn menu(menu: Option<&ShownMenu>) -> String {
+  menu.map_or_else(|| "(no menu)".to_owned(), |menu| render(&menu.items))
 }
 
-pub fn activation(menu: Option<&MenuRef>, item_id: i32, menus: &MenuLocator) -> String {
+pub fn activation(menu: Option<&MenuRef>, item_id: i32, activator: &Activator) -> String {
   let Some(menu) = menu else {
     return "no menu has been shown yet".to_owned();
   };
-  match activate(menus.connection(), menu, item_id) {
+  match activator.activate(menu, item_id) {
     Ok(()) => format!("activated #{item_id}"),
     Err(error) => format!("could not activate #{item_id}: {error}"),
   }

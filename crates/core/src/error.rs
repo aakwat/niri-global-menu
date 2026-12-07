@@ -13,6 +13,9 @@ pub enum Error {
 
   #[error("the menu registrar stopped before it started serving")]
   RegistrarStopped,
+
+  #[error("the menu session ended")]
+  SessionEnded,
 }
 
 pub type Result<T> = std::result::Result<T, Error>;

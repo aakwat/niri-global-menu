@@ -1,24 +1,20 @@
-use zbus::{
-  Connection, OwnedObjectPath, fdo,
-  names::{BusName, UniqueName},
-};
+use zbus::{Connection, OwnedObjectPath, fdo, names::UniqueName};
 use zbus_xml::Node;
 
-use super::MenuRef;
+use super::{MenuRef, pid_cache::PidCache};
 
 const MENUBAR_PARENT: &str = "/MenuBar";
 const DBUSMENU: &str = "com.canonical.dbusmenu";
 
-pub(super) async fn find_menubar(connection: &Connection, pid: u32) -> zbus::Result<Option<MenuRef>> {
+pub(super) async fn find_menubar(
+  connection: &Connection,
+  pids: &mut PidCache,
+  pid: u32,
+) -> zbus::Result<Option<MenuRef>> {
   let bus = fdo::DBusProxy::new(connection).await?;
   let mut menubars = Vec::new();
-  for name in bus.list_names().await? {
-    let BusName::Unique(service) = name.inner() else {
-      continue;
-    };
-    if bus.get_connection_unix_process_id(name.inner().clone()).await.ok() == Some(pid) {
-      menubars.extend(menubars_of(connection, service).await);
-    }
+  for service in pids.services_of(&bus, pid).await? {
+    menubars.extend(menubars_of(connection, &service).await);
   }
   Ok(if menubars.len() == 1 { menubars.pop() } else { None })
 }

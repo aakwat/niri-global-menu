@@ -4,6 +4,8 @@ use zbus::OwnedVariant;
 
 use super::{MenuEntry, MenuItem};
 
+const MAX_LABEL_CHARS: usize = 128;
+
 pub(super) type RawLayout = (i32, HashMap<String, OwnedVariant>, Vec<OwnedVariant>);
 
 struct Properties(HashMap<String, OwnedVariant>);
@@ -42,13 +44,18 @@ fn item(raw: OwnedVariant) -> Option<MenuItem> {
   }
   Some(MenuItem::Entry(MenuEntry {
     id,
-    label: strip_mnemonic(properties.text("label").unwrap_or_default()),
+    label: sanitize_label(properties.text("label").unwrap_or_default()),
     enabled: properties.flag("enabled").unwrap_or(true),
     checked: properties.checked(),
     children: children.into_iter().filter_map(item).collect(),
   }))
 }
 
-fn strip_mnemonic(label: &str) -> String {
+fn sanitize_label(untrusted: &str) -> String {
+  let printable: String = untrusted.chars().filter(|character| !character.is_control()).collect();
+  strip_mnemonics(&printable).chars().take(MAX_LABEL_CHARS).collect()
+}
+
+fn strip_mnemonics(label: &str) -> String {
   label.replace("__", "\0").replace('_', "").replace('\0', "_")
 }

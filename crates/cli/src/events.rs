@@ -2,20 +2,20 @@ use std::{io, sync::mpsc::Sender, thread};
 
 use niri_global_menu_core::{
   Result,
-  niri::{FocusChanges, FocusedWindow},
+  session::{Session, Update},
 };
 
 pub enum Event {
-  Focus(Option<FocusedWindow>),
-  MenusChanged,
+  Update(Update),
   Activate(i32),
 }
 
-pub fn forward_focus_changes(changes: FocusChanges, events: Sender<Result<Event>>) {
+pub fn forward_updates(mut session: Session, events: Sender<Result<Event>>) {
   thread::spawn(move || {
-    for change in changes {
-      let failed = change.is_err();
-      if events.send(change.map(Event::Focus)).is_err() || failed {
+    loop {
+      let update = session.next_update();
+      let failed = update.is_err();
+      if events.send(update.map(Event::Update)).is_err() || failed {
         break;
       }
     }

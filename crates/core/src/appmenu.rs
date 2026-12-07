@@ -1,6 +1,7 @@
 mod departures;
 mod locator;
 mod menu_ref;
+mod pid_cache;
 mod probe;
 mod registrar;
 mod registry;
