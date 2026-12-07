@@ -15,6 +15,10 @@ impl MenuLocator {
     Ok(Self { connection, registry })
   }
 
+  pub fn connection(&self) -> &Connection {
+    &self.connection
+  }
+
   pub fn locate(&self, pid: u32) -> Result<Option<MenuRef>> {
     if let Some(menu) = self.registry.menu_for_pid(pid) {
       return Ok(Some(menu));

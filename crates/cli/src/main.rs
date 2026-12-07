@@ -1,3 +1,5 @@
+mod render;
+
 use std::{
   process::ExitCode,
   sync::mpsc::{self, Sender},
@@ -7,8 +9,11 @@ use std::{
 use niri_global_menu_core::{
   Result,
   appmenu::MenuLocator,
+  dbusmenu::read_menu,
   niri::{FocusChanges, FocusedWindow},
 };
+
+use crate::render::render;
 
 enum Event {
   Focus(Option<FocusedWindow>),
@@ -26,21 +31,34 @@ fn forward_focus_changes(changes: FocusChanges, events: Sender<Result<Event>>) {
   });
 }
 
-fn describe(focused: Option<&FocusedWindow>, menus: &MenuLocator) -> Result<String> {
-  let Some(window) = focused else {
-    return Ok("focused: none".to_owned());
-  };
+fn header(window: &FocusedWindow) -> String {
+  format!(
+    "focused: window {} app_id={} pid={}",
+    window.id,
+    window.app_id.as_deref().unwrap_or("-"),
+    window.pid.map_or_else(|| "-".to_owned(), |pid| pid.to_string()),
+  )
+}
+
+fn menu_text(window: &FocusedWindow, menus: &MenuLocator) -> Result<String> {
   let menu = match window.pid {
     Some(pid) => menus.locate(pid)?,
     None => None,
   };
-  Ok(format!(
-    "focused: window {} app_id={} pid={} menu={}",
-    window.id,
-    window.app_id.as_deref().unwrap_or("-"),
-    window.pid.map_or_else(|| "-".to_owned(), |pid| pid.to_string()),
-    menu.map_or_else(|| "none".to_owned(), |menu| format!("{} {}", menu.service, menu.path)),
-  ))
+  let Some(menu) = menu else {
+    return Ok("(no menu)".to_owned());
+  };
+  Ok(match read_menu(menus.connection(), &menu) {
+    Ok(items) => render(&items),
+    Err(error) => format!("(no menu: {error})"),
+  })
+}
+
+fn report(focused: Option<&FocusedWindow>, menus: &MenuLocator) -> Result<String> {
+  match focused {
+    Some(window) => Ok(format!("{}\n{}\n", header(window), menu_text(window, menus)?)),
+    None => Ok("focused: none\n".to_owned()),
+  }
 }
 
 fn run() -> Result<()> {
@@ -57,7 +75,7 @@ fn run() -> Result<()> {
     if let Event::Focus(window) = event? {
       focused = window;
     }
-    println!("{}", describe(focused.as_ref(), &menus)?);
+    println!("{}", report(focused.as_ref(), &menus)?);
   }
   Ok(())
 }
