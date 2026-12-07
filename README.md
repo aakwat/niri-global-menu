@@ -89,9 +89,17 @@ restart the app.
 | LibreOffice (GTK) | Works | Nothing. The menu also stays inside the window. |
 | LibreOffice (Qt 6) | Works | Start it with `SAL_USE_VCLPLUGIN=qt6` |
 | Firefox, LibreWolf | Works | See below |
-| Chromium, Electron | Not yet | They publish no menu under Wayland |
+| Chromium, Electron | Not supported | They publish no menu under Wayland |
+| X11 apps (Xwayland) | Not supported | See below |
 
 Tray icon menus are left out on purpose; they belong to the tray.
+
+### X11 apps
+
+Only native Wayland windows are supported. niri runs X11 apps through
+Xwayland and reports every one of them under the same process, so the menu an
+X11 app publishes cannot be matched to its window. This includes Chromium and
+Electron apps started with `--ozone-platform=x11`.
 
 ### Firefox and LibreWolf
 
