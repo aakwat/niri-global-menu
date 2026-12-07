@@ -90,6 +90,7 @@ restart the app.
 | LibreOffice (Qt 6) | Works | Start it with `SAL_USE_VCLPLUGIN=qt6` |
 | Firefox, LibreWolf | Works | See below |
 | Chromium, Electron | Not supported | They publish no menu under Wayland |
+| GPUI apps (Zed) | Not supported | They publish no menu and draw their own |
 | X11 apps (Xwayland) | Not supported | See below |
 
 Tray icon menus are left out on purpose; they belong to the tray.
