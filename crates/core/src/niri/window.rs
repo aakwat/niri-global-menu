@@ -5,14 +5,22 @@ pub struct FocusedWindow {
   pub id: u64,
   pub app_id: Option<String>,
   pub pid: Option<u32>,
+  /// Every window of the same process, this one included, oldest first.
+  pub process_windows: Vec<u64>,
 }
 
-impl From<&Window> for FocusedWindow {
-  fn from(window: &Window) -> Self {
+impl FocusedWindow {
+  pub(super) fn among<'a>(focused: &Window, windows: impl Iterator<Item = &'a Window>) -> Self {
+    let mut process_windows: Vec<u64> = windows
+      .filter(|window| window.pid == focused.pid)
+      .map(|window| window.id)
+      .collect();
+    process_windows.sort_unstable();
     Self {
-      id: window.id,
-      app_id: window.app_id.clone(),
-      pid: window.pid.and_then(|pid| u32::try_from(pid).ok()),
+      id: focused.id,
+      app_id: focused.app_id.clone(),
+      pid: focused.pid.and_then(|pid| u32::try_from(pid).ok()),
+      process_windows,
     }
   }
 }

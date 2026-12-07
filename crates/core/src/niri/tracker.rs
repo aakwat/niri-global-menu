@@ -19,12 +19,11 @@ impl FocusTracker {
   /// Returns whether the event changed the focused window.
   pub(super) fn apply(&mut self, event: Event) -> bool {
     self.windows.apply(event);
-    let focused = self
-      .windows
-      .windows
+    let windows = &self.windows.windows;
+    let focused = windows
       .values()
       .find(|window| window.is_focused)
-      .map(FocusedWindow::from);
+      .map(|focused| FocusedWindow::among(focused, windows.values()));
     let changed = focused != self.focused;
     self.focused = focused;
     changed

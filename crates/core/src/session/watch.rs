@@ -85,8 +85,8 @@ impl Session {
     let Some(source) = self.located.clone() else {
       return Ok(None);
     };
-    // LibreOffice answers every AboutToShow with a change signal, so priming
-    // on each re-read would loop forever.
+    // LibreOffice answers AboutToShow with a change signal, so priming on
+    // every re-read would never settle.
     if newly_located {
       let _ = prime_menu(self.menus.connection(), &source);
     }
@@ -95,10 +95,10 @@ impl Session {
   }
 
   fn locate_focused_menu(&mut self) -> Result<Option<MenuRef>> {
-    let Some(pid) = self.focused.as_ref().and_then(|window| window.pid) else {
+    let Some(window) = self.focused.as_ref() else {
       return Ok(None);
     };
-    self.menus.locate(pid)
+    self.menus.locate(window)
   }
 }
 

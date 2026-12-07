@@ -1,12 +1,15 @@
 use zbus::Connection;
 
-use super::{MenuRef, MenuRegistry, pid_cache::PidCache, probe::find_menubar, service::spawn_registrar};
-use crate::Result;
+use super::{
+  MenuRef, MenuRegistry, pairing::WindowMenus, pid_cache::PidCache, probe::find_menubars, service::spawn_registrar,
+};
+use crate::{Result, niri::FocusedWindow};
 
 pub struct MenuLocator {
   connection: Connection,
   registry: MenuRegistry,
   pids: PidCache,
+  window_menus: WindowMenus,
 }
 
 impl MenuLocator {
@@ -17,6 +20,7 @@ impl MenuLocator {
       connection,
       registry,
       pids: PidCache::default(),
+      window_menus: WindowMenus::default(),
     })
   }
 
@@ -24,10 +28,14 @@ impl MenuLocator {
     &self.connection
   }
 
-  pub fn locate(&mut self, pid: u32) -> Result<Option<MenuRef>> {
+  pub fn locate(&mut self, window: &FocusedWindow) -> Result<Option<MenuRef>> {
+    let Some(pid) = window.pid else {
+      return Ok(None);
+    };
     if let Some(menu) = self.registry.menu_for_pid(pid) {
       return Ok(Some(menu));
     }
-    Ok(zbus::block_on(find_menubar(&self.connection, &mut self.pids, pid))?)
+    let menubars = zbus::block_on(find_menubars(&self.connection, &mut self.pids, pid))?;
+    Ok(self.window_menus.menu_of(window, menubars))
   }
 }
