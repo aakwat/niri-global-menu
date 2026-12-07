@@ -1,7 +1,7 @@
 [package]
 name = "niri-global-menu"
-version = "0.1.0"
-edition = "2024"
+version.workspace = true
+edition.workspace = true
 
 [dependencies]
-niri-global-menu-core = { version = "0.1.0", path = "../core" }
+niri-global-menu-core = { path = "../core" }

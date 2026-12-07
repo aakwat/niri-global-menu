@@ -1,13 +1,13 @@
 [package]
 name = "niri-global-menu-waybar"
-version = "0.1.0"
-edition = "2024"
+version.workspace = true
+edition.workspace = true
 
 [lib]
 crate-type = ["cdylib"]
 
 [dependencies]
 async-channel = "2.5.0"
-niri-global-menu-core = { version = "0.1.0", path = "../core" }
+niri-global-menu-core = { path = "../core" }
 serde = { version = "1.0.229", features = ["derive"] }
 waybar-cffi = "0.1.1"
