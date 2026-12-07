@@ -44,5 +44,5 @@ fn entry_line(entry: &MenuEntry) -> String {
     None => "",
   };
   let state = if entry.enabled { "" } else { "  (disabled)" };
-  format!("{mark}{}{state}", entry.label)
+  format!("{mark}{}{state}  #{}", entry.label, entry.id)
 }

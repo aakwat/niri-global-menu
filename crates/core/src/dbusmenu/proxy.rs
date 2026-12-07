@@ -1,6 +1,7 @@
-use zbus::proxy;
+use zbus::{Connection, Variant, proxy};
 
 use super::layout::RawLayout;
+use crate::appmenu::MenuRef;
 
 #[proxy(interface = "com.canonical.dbusmenu")]
 pub(super) trait DBusMenu {
@@ -8,4 +9,14 @@ pub(super) trait DBusMenu {
   -> zbus::Result<(u32, RawLayout)>;
 
   fn about_to_show(&self, id: i32) -> zbus::Result<bool>;
+
+  fn event(&self, id: i32, event_id: &str, data: &Variant<'_>, timestamp: u32) -> zbus::Result<()>;
+}
+
+pub(super) async fn connect(connection: &Connection, menu: &MenuRef) -> zbus::Result<DBusMenuProxy<'static>> {
+  DBusMenuProxy::builder(connection)
+    .destination(menu.service.clone())
+    .path(menu.path.clone())
+    .build()
+    .await
 }

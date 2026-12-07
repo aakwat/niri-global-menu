@@ -1,6 +1,10 @@
 use zbus::Connection;
 
-use super::{MenuItem, layout::children_of, proxy::DBusMenuProxy};
+use super::{
+  MenuItem,
+  layout::children_of,
+  proxy::{DBusMenuProxy, connect},
+};
 use crate::{Result, appmenu::MenuRef};
 
 const ROOT: i32 = 0;
@@ -12,11 +16,7 @@ pub fn read_menu(connection: &Connection, menu: &MenuRef) -> Result<Vec<MenuItem
 }
 
 async fn read(connection: &Connection, menu: &MenuRef) -> zbus::Result<Vec<MenuItem>> {
-  let proxy = DBusMenuProxy::builder(connection)
-    .destination(menu.service.clone())
-    .path(menu.path.clone())
-    .build()
-    .await?;
+  let proxy = connect(connection, menu).await?;
 
   // Qt fills a submenu only once it has been told the submenu is about to show.
   for item in layout(&proxy, ONE_LEVEL).await? {
