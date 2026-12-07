@@ -6,20 +6,22 @@ use std::{
 use super::{Activator, ShownMenu, Update};
 use crate::{
   Error, Result,
-  appmenu::MenuLocator,
-  dbusmenu::read_menu,
+  appmenu::{MenuLocator, MenuRef},
+  dbusmenu::{forward_menu_changes, read_menu},
   niri::{FocusChanges, FocusedWindow},
 };
 
 enum Change {
   Focus(Option<FocusedWindow>),
   Menus,
+  MenuContent(MenuRef),
 }
 
 pub struct Session {
   menus: MenuLocator,
   changes: Receiver<Result<Change>>,
   focused: Option<FocusedWindow>,
+  located: Option<MenuRef>,
 }
 
 impl Session {
@@ -30,12 +32,17 @@ impl Session {
     let menus = MenuLocator::start(move || {
       let _ = menus_tx.send(Ok(Change::Menus));
     })?;
+    let content_tx = changes_tx.clone();
+    forward_menu_changes(menus.connection(), move |menu| {
+      let _ = content_tx.send(Ok(Change::MenuContent(menu)));
+    })?;
     forward_focus_changes(FocusChanges::connect()?, changes_tx);
 
     Ok(Self {
       menus,
       changes,
       focused: None,
+      located: None,
     })
   }
 
@@ -43,27 +50,48 @@ impl Session {
     Activator::new(self.menus.connection().clone())
   }
 
-  /// Blocks until the focused window or the set of known menus changes.
+  /// Blocks until the focused window, the set of known menus, or the shown menu's content changes.
   pub fn next_update(&mut self) -> Result<Update> {
-    match self.changes.recv().map_err(|_| Error::SessionEnded)?? {
-      Change::Focus(window) => self.focused = window,
-      Change::Menus => {}
-    }
+    while !self.apply_pending_changes()? {}
     Ok(Update {
       window: self.focused.clone(),
       menu: self.shown_menu()?,
     })
   }
 
+  fn apply_pending_changes(&mut self) -> Result<bool> {
+    let mut relevant = self.apply(self.changes.recv().map_err(|_| Error::SessionEnded)??);
+    while let Ok(change) = self.changes.try_recv() {
+      relevant |= self.apply(change?);
+    }
+    Ok(relevant)
+  }
+
+  fn apply(&mut self, change: Change) -> bool {
+    match change {
+      Change::Focus(window) => {
+        self.focused = window;
+        true
+      }
+      Change::Menus => true,
+      Change::MenuContent(menu) => self.located.as_ref() == Some(&menu),
+    }
+  }
+
   fn shown_menu(&mut self) -> Result<Option<ShownMenu>> {
-    let Some(pid) = self.focused.as_ref().and_then(|window| window.pid) else {
-      return Ok(None);
-    };
-    let Some(source) = self.menus.locate(pid)? else {
+    self.located = self.locate_focused_menu()?;
+    let Some(source) = self.located.clone() else {
       return Ok(None);
     };
     let items = read_menu(self.menus.connection(), &source).ok();
     Ok(items.map(|items| ShownMenu { source, items }))
+  }
+
+  fn locate_focused_menu(&mut self) -> Result<Option<MenuRef>> {
+    let Some(pid) = self.focused.as_ref().and_then(|window| window.pid) else {
+      return Ok(None);
+    };
+    self.menus.locate(pid)
   }
 }
 

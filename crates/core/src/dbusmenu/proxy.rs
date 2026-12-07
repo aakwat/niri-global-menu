@@ -3,6 +3,8 @@ use zbus::{Connection, Variant, proxy};
 use super::layout::RawLayout;
 use crate::appmenu::MenuRef;
 
+pub(super) const INTERFACE: &str = "com.canonical.dbusmenu";
+
 #[proxy(interface = "com.canonical.dbusmenu")]
 pub(super) trait DBusMenu {
   fn get_layout(&self, parent_id: i32, recursion_depth: i32, property_names: &[&str])
