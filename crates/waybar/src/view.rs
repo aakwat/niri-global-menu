@@ -1,8 +1,11 @@
 use niri_global_menu_core::{
+  appmenu::MenuRef,
   dbusmenu::{MenuEntry, MenuItem},
   session::ShownMenu,
 };
 use waybar_cffi::gtk::{self, prelude::*};
+
+use crate::hub::activate;
 
 const STYLE_CLASS: &str = "global-menu";
 
@@ -20,18 +23,46 @@ impl MenuBarView {
 
   pub fn show(&self, menu: Option<&ShownMenu>) {
     self.menubar.foreach(|child| self.menubar.remove(child));
-    for entry in menu.into_iter().flat_map(|menu| &menu.items).filter_map(as_entry) {
-      let item = gtk::MenuItem::with_label(&entry.label);
-      item.set_sensitive(entry.enabled);
-      self.menubar.append(&item);
+    if let Some(menu) = menu {
+      append_items(&self.menubar, &menu.items, &menu.source);
     }
     self.menubar.show_all();
   }
 }
 
-fn as_entry(item: &MenuItem) -> Option<&MenuEntry> {
-  match item {
-    MenuItem::Entry(entry) => Some(entry),
-    MenuItem::Separator => None,
+fn append_items(shell: &impl IsA<gtk::MenuShell>, items: &[MenuItem], source: &MenuRef) {
+  for item in items {
+    shell.append(&widget_for(item, source));
   }
+}
+
+fn widget_for(item: &MenuItem, source: &MenuRef) -> gtk::MenuItem {
+  let MenuItem::Entry(entry) = item else {
+    return gtk::SeparatorMenuItem::new().upcast();
+  };
+  let widget = labelled(entry);
+  widget.set_sensitive(entry.enabled);
+  if entry.children.is_empty() {
+    let (source, item_id) = (source.clone(), entry.id);
+    widget.connect_activate(move |_| activate(source.clone(), item_id));
+  } else {
+    widget.set_submenu(Some(&submenu_of(entry, source)));
+  }
+  widget
+}
+
+fn labelled(entry: &MenuEntry) -> gtk::MenuItem {
+  let Some(checked) = entry.checked else {
+    return gtk::MenuItem::with_label(&entry.label);
+  };
+  let widget = gtk::CheckMenuItem::with_label(&entry.label);
+  widget.set_active(checked);
+  widget.upcast()
+}
+
+fn submenu_of(entry: &MenuEntry, source: &MenuRef) -> gtk::Menu {
+  let submenu = gtk::Menu::new();
+  append_items(&submenu, &entry.children, source);
+  submenu.show_all();
+  submenu
 }

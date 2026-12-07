@@ -1,7 +1,7 @@
 use serde::Deserialize;
 use waybar_cffi::{InitInfo, Module, gtk::glib};
 
-use crate::{updates::subscribe, view::MenuBarView};
+use crate::{hub::subscribe, view::MenuBarView};
 
 pub struct GlobalMenu {
   rendering: glib::JoinHandle<()>,

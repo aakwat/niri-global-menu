@@ -1,5 +1,5 @@
+mod hub;
 mod module;
-mod updates;
 mod view;
 
 use waybar_cffi::{Module, waybar_module};

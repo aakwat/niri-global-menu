@@ -6,7 +6,8 @@ use std::{
 use async_channel::{Receiver, Sender};
 use niri_global_menu_core::{
   Result,
-  session::{Session, ShownMenu},
+  appmenu::MenuRef,
+  session::{Activator, Session, ShownMenu},
 };
 
 type Menu = Option<ShownMenu>;
@@ -14,11 +15,13 @@ type Menu = Option<ShownMenu>;
 struct Hub {
   latest: Menu,
   subscribers: Vec<Sender<Menu>>,
+  activator: Option<Activator>,
 }
 
 static HUB: Mutex<Hub> = Mutex::new(Hub {
   latest: None,
   subscribers: Vec::new(),
+  activator: None,
 });
 static WORKER: Once = Once::new();
 
@@ -34,15 +37,28 @@ pub fn subscribe() -> Receiver<Menu> {
   receiver
 }
 
+pub fn activate(source: MenuRef, item_id: i32) {
+  let Some(activator) = hub().activator.clone() else {
+    return;
+  };
+  thread::spawn(move || {
+    if let Err(error) = activator.activate(&source, item_id) {
+      eprintln!("niri-global-menu: {error}");
+    }
+  });
+}
+
 fn run_worker() {
   if let Err(error) = publish_updates() {
     eprintln!("niri-global-menu: {error}");
   }
+  hub().activator = None;
   publish(None);
 }
 
 fn publish_updates() -> Result<()> {
   let mut session = Session::start()?;
+  hub().activator = Some(session.activator());
   loop {
     publish(session.next_update()?.menu);
   }
