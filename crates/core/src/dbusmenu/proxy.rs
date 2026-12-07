@@ -3,7 +3,7 @@ use zbus::{Connection, Variant, proxy};
 use super::layout::RawLayout;
 use crate::appmenu::MenuRef;
 
-pub(super) const INTERFACE: &str = "com.canonical.dbusmenu";
+pub(crate) const INTERFACE: &str = "com.canonical.dbusmenu";
 
 #[proxy(interface = "com.canonical.dbusmenu")]
 pub(super) trait DBusMenu {

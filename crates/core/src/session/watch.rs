@@ -1,4 +1,5 @@
 use std::{
+  mem,
   sync::mpsc::{self, Receiver, Sender},
   thread,
 };
@@ -7,22 +8,24 @@ use super::{Activator, ShownMenu, Update};
 use crate::{
   Error, Result,
   appmenu::{MenuLocator, MenuRef},
-  dbusmenu::forward_menu_changes,
-  menu::{prime_menu, read_menu},
+  menu::{ChangeOrigin, forward_menu_changes, prime_menu, read_menu},
   niri::{FocusChanges, FocusedWindow},
 };
 
-enum Change {
+pub(super) enum Change {
   Focus(Option<FocusedWindow>),
   Menus,
-  MenuContent(MenuRef),
+  MenuContent(ChangeOrigin),
+  Activated(MenuRef),
 }
 
 pub struct Session {
   menus: MenuLocator,
   changes: Receiver<Result<Change>>,
+  changes_tx: Sender<Result<Change>>,
   focused: Option<FocusedWindow>,
   located: Option<MenuRef>,
+  needs_priming: bool,
 }
 
 impl Session {
@@ -34,21 +37,23 @@ impl Session {
       let _ = menus_tx.send(Ok(Change::Menus));
     })?;
     let content_tx = changes_tx.clone();
-    forward_menu_changes(menus.connection(), move |menu| {
-      let _ = content_tx.send(Ok(Change::MenuContent(menu)));
+    forward_menu_changes(menus.connection(), move |origin| {
+      let _ = content_tx.send(Ok(Change::MenuContent(origin)));
     })?;
-    forward_focus_changes(FocusChanges::connect()?, changes_tx);
+    forward_focus_changes(FocusChanges::connect()?, changes_tx.clone());
 
     Ok(Self {
       menus,
       changes,
+      changes_tx,
       focused: None,
       located: None,
+      needs_priming: false,
     })
   }
 
   pub fn activator(&self) -> Activator {
-    Activator::new(self.menus.connection().clone())
+    Activator::new(self.menus.connection().clone(), self.changes_tx.clone())
   }
 
   /// Blocks until the focused window, the set of known menus, or the shown menu's content changes.
@@ -75,7 +80,12 @@ impl Session {
         true
       }
       Change::Menus => true,
-      Change::MenuContent(menu) => self.located.as_ref() == Some(&menu),
+      Change::MenuContent(origin) => self.located.as_ref().is_some_and(|menu| origin.concerns(menu)),
+      Change::Activated(menu) => {
+        let is_shown = self.located.as_ref() == Some(&menu);
+        self.needs_priming |= is_shown;
+        is_shown
+      }
     }
   }
 
@@ -86,9 +96,9 @@ impl Session {
     let Some(source) = self.located.clone() else {
       return Ok(None);
     };
-    // LibreOffice answers AboutToShow with a change signal, so priming on
-    // every re-read would never settle.
-    if newly_located {
+    // Priming makes LibreOffice signal a change, so priming on every re-read
+    // would never settle.
+    if newly_located || mem::take(&mut self.needs_priming) {
       let _ = prime_menu(self.menus.connection(), &source);
     }
     let items = read_menu(self.menus.connection(), &source).ok();

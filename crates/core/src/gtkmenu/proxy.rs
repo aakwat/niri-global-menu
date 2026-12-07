@@ -2,6 +2,8 @@ use std::collections::HashMap;
 
 use zbus::{Connection, OwnedObjectPath, OwnedVariant, Signature, Variant, names::OwnedUniqueName, proxy};
 
+pub(crate) const ACTIONS_INTERFACE: &str = "org.gtk.Actions";
+
 pub(super) type Attributes = HashMap<String, OwnedVariant>;
 pub(super) type MenuId = (u32, u32);
 pub(super) type ActionState = (bool, Signature, Vec<OwnedVariant>);
