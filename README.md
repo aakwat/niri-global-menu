@@ -149,3 +149,7 @@ cargo fmt --all
 cargo clippy --workspace --all-targets -- -D warnings
 cargo test --workspace
 ```
+
+## Licence
+
+GPL-3.0-or-later, the same as niri. See [LICENSE](LICENSE).
