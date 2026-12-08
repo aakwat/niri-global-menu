@@ -164,6 +164,11 @@ niri-global-menu
   activate that item. If this works but the bar shows nothing, check the
   `module_path` in your Waybar config.
 
+The same holds the other way round: if the bar shows no menu for any app, make
+sure the tool is no longer running, then restart Waybar. A bar that starts
+while the name is taken prints `name already taken on the bus` to Waybar's
+output and stays empty.
+
 ## Development
 
 The workspace has three crates:
