@@ -121,7 +121,9 @@ LD_LIBRARY_PATH="$HOME/.nix-profile/lib" librewolf
 ## Troubleshooting
 
 `niri-global-menu` is a small terminal tool that prints what the bar would
-show. Run it, focus a window, and read the output:
+show. Stop Waybar first: only one program can own the menu registrar name, so
+the tool exits with `name already taken on the bus` while the bar is running.
+Then run it, focus a window, and read the output:
 
 ```sh
 niri-global-menu
