@@ -1,6 +1,6 @@
 use std::fmt::Write;
 
-use niri_global_menu_core::menu::{ItemAction, MenuEntry, MenuItem};
+use niri_global_menu_core::menu::{ItemAction, MenuEntry, MenuItem, Toggle};
 
 const BAR_SPACING: &str = "   ";
 const INDENT: &str = "  ";
@@ -46,9 +46,11 @@ fn write_items(out: &mut String, items: &[MenuItem], depth: usize, numbered: &mu
 }
 
 fn entry_line(entry: &MenuEntry, numbered: &mut usize) -> String {
-  let mark = match entry.checked {
-    Some(true) => "[x] ",
-    Some(false) => "[ ] ",
+  let mark = match entry.toggle {
+    Some(Toggle::Check(true)) => "[x] ",
+    Some(Toggle::Check(false)) => "[ ] ",
+    Some(Toggle::Radio(true)) => "(x) ",
+    Some(Toggle::Radio(false)) => "( ) ",
     None => "",
   };
   let state = if entry.enabled { "" } else { "  (disabled)" };

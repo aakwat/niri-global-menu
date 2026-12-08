@@ -6,7 +6,7 @@ use super::{
   fetch::{Menus, action_name, section_of, submenu_of, text},
   proxy::{ActionState, Attributes, MenuId},
 };
-use crate::menu::{ItemAction, MenuEntry, MenuItem, sanitize_label, shortcut_text};
+use crate::menu::{ItemAction, MenuEntry, MenuItem, Toggle, sanitize_label, shortcut_text};
 
 const LABEL: &str = "label";
 const ACTION: &str = "action";
@@ -44,7 +44,7 @@ impl Tree<'_> {
       return Some(MenuEntry {
         label,
         enabled: true,
-        checked: None,
+        toggle: None,
         shortcut: None,
         action: None,
         children: self.items_of(submenu, depth),
@@ -59,7 +59,7 @@ impl Tree<'_> {
     Some(MenuEntry {
       label,
       enabled: state.is_some_and(|(enabled, ..)| *enabled),
-      checked: state.and_then(|(_, _, state)| checked(state.first()?, target.as_deref())),
+      toggle: state.and_then(|(_, _, state)| toggle(state.first()?, target.as_deref())),
       shortcut: text(attributes, ACCELERATOR).and_then(|accelerator| shortcut_text(keys_of(accelerator))),
       action: Some(ItemAction::Gtk {
         name: name.to_owned(),
@@ -75,10 +75,31 @@ fn keys_of(accelerator: &str) -> impl Iterator<Item = &str> {
   accelerator.split(['<', '>']).filter(|key| !key.is_empty())
 }
 
-fn checked(state: &OwnedVariant, target: Option<&str>) -> Option<bool> {
+fn toggle(state: &OwnedVariant, target: Option<&str>) -> Option<Toggle> {
   if let Ok(on) = state.downcast_ref::<bool>() {
-    return Some(on);
+    return Some(Toggle::Check(on));
   }
   let selected: &str = state.downcast_ref().ok()?;
-  Some(Some(selected) == target)
+  Some(Toggle::Radio(Some(selected) == target))
+}
+
+#[cfg(test)]
+mod tests {
+  use zbus::{OwnedVariant, Variant};
+
+  use super::toggle;
+  use crate::menu::Toggle;
+
+  fn owned(value: Variant<'_>) -> OwnedVariant {
+    OwnedVariant::try_from(value).expect("basic types hold no file descriptor")
+  }
+
+  #[test]
+  fn boolean_state_is_a_check_and_string_state_is_a_radio() {
+    assert_eq!(toggle(&owned(Variant::from(true)), None), Some(Toggle::Check(true)));
+    let selected = owned(Variant::from("left"));
+    assert_eq!(toggle(&selected, Some("left")), Some(Toggle::Radio(true)));
+    assert_eq!(toggle(&selected, Some("right")), Some(Toggle::Radio(false)));
+    assert_eq!(toggle(&owned(Variant::from(7_i32)), None), None);
+  }
 }

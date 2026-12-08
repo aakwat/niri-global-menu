@@ -8,10 +8,16 @@ pub enum MenuItem {
 pub struct MenuEntry {
   pub label: String,
   pub enabled: bool,
-  pub checked: Option<bool>,
+  pub toggle: Option<Toggle>,
   pub shortcut: Option<String>,
   pub action: Option<ItemAction>,
   pub children: Vec<MenuItem>,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Toggle {
+  Check(bool),
+  Radio(bool),
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]

@@ -2,7 +2,7 @@ use std::collections::HashMap;
 
 use zbus::OwnedVariant;
 
-use crate::menu::{ItemAction, MenuEntry, MenuItem, sanitize_label, shortcut_text};
+use crate::menu::{ItemAction, MenuEntry, MenuItem, Toggle, sanitize_label, shortcut_text};
 
 pub(super) type RawLayout = (i32, HashMap<String, OwnedVariant>, Vec<OwnedVariant>);
 
@@ -21,9 +21,13 @@ impl Properties {
     self.0.get(key)?.downcast_ref().ok()
   }
 
-  fn checked(&self) -> Option<bool> {
-    self.text("toggle-type").filter(|toggle_type| !toggle_type.is_empty())?;
-    Some(self.number("toggle-state") == Some(1))
+  fn toggle(&self) -> Option<Toggle> {
+    let on = self.number("toggle-state") == Some(1);
+    match self.text("toggle-type")? {
+      "" => None,
+      "radio" => Some(Toggle::Radio(on)),
+      _ => Some(Toggle::Check(on)),
+    }
   }
 
   fn shortcut(&self) -> Option<String> {
@@ -48,7 +52,7 @@ fn item(raw: OwnedVariant) -> Option<MenuItem> {
   Some(MenuItem::Entry(MenuEntry {
     label: sanitize_label(properties.text("label").unwrap_or_default()),
     enabled: properties.flag("enabled").unwrap_or(true),
-    checked: properties.checked(),
+    toggle: properties.toggle(),
     shortcut: properties.shortcut(),
     action: Some(ItemAction::DBusMenu { id }),
     children: children.into_iter().filter_map(item).collect(),

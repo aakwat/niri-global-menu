@@ -1,5 +1,5 @@
 use niri_global_menu_core::{
-  menu::{MenuEntry, MenuItem, MenuRef},
+  menu::{MenuEntry, MenuItem, MenuRef, Toggle},
   session::ShownMenu,
 };
 use waybar_cffi::gtk::{self, prelude::*};
@@ -51,18 +51,21 @@ fn widget_for(item: &MenuItem, source: &MenuRef) -> gtk::MenuItem {
 }
 
 fn labelled(entry: &MenuEntry) -> gtk::MenuItem {
-  let widget = toggle_or_plain(entry.checked);
+  let widget = toggle_or_plain(entry.toggle);
   widget.add(&content_of(entry));
   widget
 }
 
-fn toggle_or_plain(checked: Option<bool>) -> gtk::MenuItem {
-  let Some(checked) = checked else {
-    return gtk::MenuItem::new();
+fn toggle_or_plain(toggle: Option<Toggle>) -> gtk::MenuItem {
+  let (on, radio) = match toggle {
+    None => return gtk::MenuItem::new(),
+    Some(Toggle::Check(on)) => (on, false),
+    Some(Toggle::Radio(on)) => (on, true),
   };
-  let toggle = gtk::CheckMenuItem::new();
-  toggle.set_active(checked);
-  toggle.upcast()
+  let widget = gtk::CheckMenuItem::new();
+  widget.set_draw_as_radio(radio);
+  widget.set_active(on);
+  widget.upcast()
 }
 
 fn content_of(entry: &MenuEntry) -> gtk::Label {
