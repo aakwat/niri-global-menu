@@ -6,12 +6,14 @@ use super::{
   fetch::{Menus, action_name, section_of, submenu_of, text},
   proxy::{ActionState, Attributes, MenuId},
 };
-use crate::menu::{ActionTarget, ItemAction, MenuEntry, MenuItem, Toggle, sanitize_label, shortcut_text};
+use crate::menu::{ActionTarget, ItemAction, MenuEntry, MenuItem, Toggle, icon_name, sanitize_label, shortcut_text};
 
 const LABEL: &str = "label";
 const ACTION: &str = "action";
 const TARGET: &str = "target";
 const ACCELERATOR: &str = "accel";
+const ICON: &str = "icon";
+const THEMED_ICON: &str = "themed";
 
 pub(super) struct Tree<'a> {
   pub(super) menus: &'a Menus,
@@ -43,6 +45,7 @@ impl Tree<'_> {
     if let Some(submenu) = submenu_of(attributes) {
       return Some(MenuEntry {
         label,
+        icon: icon_of(attributes),
         enabled: true,
         toggle: None,
         shortcut: None,
@@ -58,6 +61,7 @@ impl Tree<'_> {
     let state = self.states.get(name);
     Some(MenuEntry {
       label,
+      icon: icon_of(attributes),
       enabled: state.is_some_and(|(enabled, ..)| *enabled),
       toggle: state.and_then(|(_, _, state)| toggle(state.first()?, target.as_ref())),
       shortcut: text(attributes, ACCELERATOR).and_then(|accelerator| shortcut_text(keys_of(accelerator))),
@@ -68,6 +72,20 @@ impl Tree<'_> {
       children: Vec::new(),
     })
   }
+}
+
+// GIO serialises a themed icon as ("themed", [names]); a bare string is the
+// short form for a single name.
+fn icon_of(attributes: &Attributes) -> Option<String> {
+  if let Some(name) = text(attributes, ICON) {
+    return icon_name(name);
+  }
+  let (kind, names): (String, OwnedVariant) = attributes.get(ICON)?.try_clone().ok()?.try_into().ok()?;
+  if kind != THEMED_ICON {
+    return None;
+  }
+  let names: Vec<String> = names.try_into().ok()?;
+  names.iter().find_map(|name| icon_name(name))
 }
 
 // A GTK accelerator wraps each modifier in angle brackets, as in "<Primary><Shift>s".

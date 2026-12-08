@@ -11,6 +11,7 @@ pub enum MenuItem {
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct MenuEntry {
   pub label: String,
+  pub icon: Option<String>,
   pub enabled: bool,
   pub toggle: Option<Toggle>,
   pub shortcut: Option<String>,
