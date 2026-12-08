@@ -24,7 +24,7 @@ pub(super) trait Actions {
   fn activate(
     &self,
     name: &str,
-    parameter: &[Variant<'_>],
+    parameter: &[&OwnedVariant],
     platform_data: HashMap<&str, Variant<'_>>,
   ) -> zbus::Result<()>;
 }

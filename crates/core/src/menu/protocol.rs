@@ -25,7 +25,7 @@ pub(crate) fn activate(connection: &Connection, menu: &MenuRef, action: &ItemAct
   match (&menu.protocol, action) {
     (Protocol::DBusMenu, ItemAction::DBusMenu { id }) => dbusmenu::activate(connection, menu, *id),
     (Protocol::GtkMenus { actions }, ItemAction::Gtk { name, target }) => {
-      gtkmenu::activate(connection, &menu.service, actions, name, target.as_deref())
+      gtkmenu::activate(connection, &menu.service, actions, name, target.as_ref())
     }
     _ => Err(Error::ForeignAction),
   }

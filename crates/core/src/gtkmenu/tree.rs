@@ -6,7 +6,7 @@ use super::{
   fetch::{Menus, action_name, section_of, submenu_of, text},
   proxy::{ActionState, Attributes, MenuId},
 };
-use crate::menu::{ItemAction, MenuEntry, MenuItem, Toggle, sanitize_label, shortcut_text};
+use crate::menu::{ActionTarget, ItemAction, MenuEntry, MenuItem, Toggle, sanitize_label, shortcut_text};
 
 const LABEL: &str = "label";
 const ACTION: &str = "action";
@@ -52,14 +52,14 @@ impl Tree<'_> {
     }
     let name = action_name(attributes, ACTION)?;
     let target = match attributes.get(TARGET) {
-      Some(target) => Some(target.downcast_ref::<&str>().ok()?.to_owned()),
+      Some(target) => Some(ActionTarget::copy_of(target)?),
       None => None,
     };
     let state = self.states.get(name);
     Some(MenuEntry {
       label,
       enabled: state.is_some_and(|(enabled, ..)| *enabled),
-      toggle: state.and_then(|(_, _, state)| toggle(state.first()?, target.as_deref())),
+      toggle: state.and_then(|(_, _, state)| toggle(state.first()?, target.as_ref())),
       shortcut: text(attributes, ACCELERATOR).and_then(|accelerator| shortcut_text(keys_of(accelerator))),
       action: Some(ItemAction::Gtk {
         name: name.to_owned(),
@@ -75,12 +75,12 @@ fn keys_of(accelerator: &str) -> impl Iterator<Item = &str> {
   accelerator.split(['<', '>']).filter(|key| !key.is_empty())
 }
 
-fn toggle(state: &OwnedVariant, target: Option<&str>) -> Option<Toggle> {
+// A non-boolean state holds the target of the group's chosen item.
+fn toggle(state: &OwnedVariant, target: Option<&ActionTarget>) -> Option<Toggle> {
   if let Ok(on) = state.downcast_ref::<bool>() {
     return Some(Toggle::Check(on));
   }
-  let selected: &str = state.downcast_ref().ok()?;
-  Some(Toggle::Radio(Some(selected) == target))
+  Some(Toggle::Radio(state == target?.value()))
 }
 
 #[cfg(test)]
@@ -88,18 +88,33 @@ mod tests {
   use zbus::{OwnedVariant, Variant};
 
   use super::toggle;
-  use crate::menu::Toggle;
+  use crate::menu::{ActionTarget, Toggle};
 
   fn owned(value: Variant<'_>) -> OwnedVariant {
     OwnedVariant::try_from(value).expect("basic types hold no file descriptor")
   }
 
+  fn target(value: Variant<'_>) -> ActionTarget {
+    ActionTarget::copy_of(&value).expect("basic types hold no file descriptor")
+  }
+
   #[test]
-  fn boolean_state_is_a_check_and_string_state_is_a_radio() {
+  fn boolean_state_is_a_check_and_other_state_is_a_radio() {
     assert_eq!(toggle(&owned(Variant::from(true)), None), Some(Toggle::Check(true)));
     let selected = owned(Variant::from("left"));
-    assert_eq!(toggle(&selected, Some("left")), Some(Toggle::Radio(true)));
-    assert_eq!(toggle(&selected, Some("right")), Some(Toggle::Radio(false)));
-    assert_eq!(toggle(&owned(Variant::from(7_i32)), None), None);
+    assert_eq!(
+      toggle(&selected, Some(&target(Variant::from("left")))),
+      Some(Toggle::Radio(true))
+    );
+    assert_eq!(
+      toggle(&selected, Some(&target(Variant::from("right")))),
+      Some(Toggle::Radio(false))
+    );
+    let zoom = owned(Variant::from(2_i32));
+    assert_eq!(
+      toggle(&zoom, Some(&target(Variant::from(2_i32)))),
+      Some(Toggle::Radio(true))
+    );
+    assert_eq!(toggle(&zoom, None), None);
   }
 }

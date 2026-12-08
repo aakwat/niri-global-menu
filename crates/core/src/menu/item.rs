@@ -1,3 +1,7 @@
+use std::sync::Arc;
+
+use zbus::{OwnedVariant, Variant};
+
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum MenuItem {
   Separator,
@@ -23,5 +27,23 @@ pub enum Toggle {
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum ItemAction {
   DBusMenu { id: i32 },
-  Gtk { name: String, target: Option<String> },
+  Gtk { name: String, target: Option<ActionTarget> },
+}
+
+// `Arc` because `OwnedVariant::clone` panics when duplicating a file
+// descriptor fails, and the value comes from another process.
+#[derive(Debug, Clone, PartialEq)]
+pub struct ActionTarget(Arc<OwnedVariant>);
+
+// `Variant` is `Eq`; `OwnedVariant` only derives `PartialEq`.
+impl Eq for ActionTarget {}
+
+impl ActionTarget {
+  pub(crate) fn copy_of(value: &Variant<'_>) -> Option<Self> {
+    Some(Self(Arc::new(OwnedVariant::try_from(value).ok()?)))
+  }
+
+  pub(crate) fn value(&self) -> &OwnedVariant {
+    &self.0
+  }
 }
