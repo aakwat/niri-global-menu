@@ -4,6 +4,8 @@ A global application menu for [niri](https://github.com/YaLTeR/niri) and
 [Waybar](https://github.com/Alexays/Waybar). The menu of the focused window
 (File, Edit, View, ...) is shown in the bar, the way macOS and KDE Plasma do it.
 
+![The bar menu follows focus from LibreWolf to LibreOffice Calc, then inserts a chart from the bar](docs/demo.gif)
+
 - Follows niri's focused window.
 - Reads both menu protocols apps use on Linux: DBusMenu (Qt, Firefox) and
   GTK menus (`org.gtk.Menus`).
