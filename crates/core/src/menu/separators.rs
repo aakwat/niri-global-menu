@@ -31,7 +31,7 @@ mod tests {
   fn entry(label: &str, children: Vec<MenuItem>) -> MenuItem {
     MenuItem::Entry(MenuEntry {
       label: label.to_owned(),
-      icon: None,
+      icons: Vec::new(),
       enabled: true,
       toggle: None,
       shortcut: None,

@@ -2,7 +2,7 @@ use std::collections::HashMap;
 
 use zbus::OwnedVariant;
 
-use crate::menu::{ItemAction, MenuEntry, MenuItem, Toggle, icon_name, sanitize_label, shortcut_text};
+use crate::menu::{ItemAction, MenuEntry, MenuItem, Toggle, icon_names, sanitize_label, shortcut_text};
 
 pub(super) type RawLayout = (i32, HashMap<String, OwnedVariant>, Vec<OwnedVariant>);
 
@@ -51,7 +51,7 @@ fn item(raw: OwnedVariant) -> Option<MenuItem> {
   }
   Some(MenuItem::Entry(MenuEntry {
     label: sanitize_label(properties.text("label").unwrap_or_default()),
-    icon: properties.text("icon-name").and_then(icon_name),
+    icons: icon_names(properties.text("icon-name")),
     enabled: properties.flag("enabled").unwrap_or(true),
     toggle: properties.toggle(),
     shortcut: properties.shortcut(),

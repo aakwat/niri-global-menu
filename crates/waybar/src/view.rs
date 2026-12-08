@@ -103,8 +103,12 @@ fn icon_of(entry: &MenuEntry) -> gtk::Image {
 
 // GTK draws a "missing image" picture for a name the theme does not have.
 fn themed_icon(entry: &MenuEntry) -> Option<&str> {
-  let name = entry.icon.as_deref()?;
-  gtk::IconTheme::default()?.has_icon(name).then_some(name)
+  let theme = gtk::IconTheme::default()?;
+  entry.icons.iter().map(String::as_str).find(|name| theme.has_icon(name))
+}
+
+fn has_toggle(item: &MenuItem) -> bool {
+  matches!(item, MenuItem::Entry(entry) if entry.toggle.is_some())
 }
 
 fn has_icon(item: &MenuItem) -> bool {
@@ -114,6 +118,8 @@ fn has_icon(item: &MenuItem) -> bool {
 fn submenu_of(entry: &MenuEntry, source: &MenuRef) -> gtk::Menu {
   let submenu = gtk::Menu::new();
   submenu.style_context().add_class(STYLE_CLASS);
+  // GTK otherwise keeps an empty column for toggle marks in every menu.
+  submenu.set_reserve_toggle_size(entry.children.iter().any(has_toggle));
   let icon_column = entry.children.iter().any(has_icon);
   append_items(&submenu, &entry.children, source, icon_column);
   submenu.show_all();

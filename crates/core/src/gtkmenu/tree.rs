@@ -6,7 +6,7 @@ use super::{
   fetch::{Menus, action_name, section_of, submenu_of, text},
   proxy::{ActionState, Attributes, MenuId},
 };
-use crate::menu::{ActionTarget, ItemAction, MenuEntry, MenuItem, Toggle, icon_name, sanitize_label, shortcut_text};
+use crate::menu::{ActionTarget, ItemAction, MenuEntry, MenuItem, Toggle, icon_names, sanitize_label, shortcut_text};
 
 const LABEL: &str = "label";
 const ACTION: &str = "action";
@@ -45,7 +45,7 @@ impl Tree<'_> {
     if let Some(submenu) = submenu_of(attributes) {
       return Some(MenuEntry {
         label,
-        icon: icon_of(attributes),
+        icons: icons_of(attributes),
         enabled: true,
         toggle: None,
         shortcut: None,
@@ -61,7 +61,7 @@ impl Tree<'_> {
     let state = self.states.get(name);
     Some(MenuEntry {
       label,
-      icon: icon_of(attributes),
+      icons: icons_of(attributes),
       enabled: state.is_some_and(|(enabled, ..)| *enabled),
       toggle: state.and_then(|(_, _, state)| toggle(state.first()?, target.as_ref())),
       shortcut: text(attributes, ACCELERATOR).and_then(|accelerator| shortcut_text(keys_of(accelerator))),
@@ -76,16 +76,20 @@ impl Tree<'_> {
 
 // GIO serialises a themed icon as ("themed", [names]); a bare string is the
 // short form for a single name.
-fn icon_of(attributes: &Attributes) -> Option<String> {
+fn icons_of(attributes: &Attributes) -> Vec<String> {
   if let Some(name) = text(attributes, ICON) {
-    return icon_name(name);
+    return icon_names([name]);
   }
+  let names = themed_names(attributes).unwrap_or_default();
+  icon_names(names.iter().map(String::as_str))
+}
+
+fn themed_names(attributes: &Attributes) -> Option<Vec<String>> {
   let (kind, names): (String, OwnedVariant) = attributes.get(ICON)?.try_clone().ok()?.try_into().ok()?;
   if kind != THEMED_ICON {
     return None;
   }
-  let names: Vec<String> = Variant::from(names).downcast().ok()?;
-  names.iter().find_map(|name| icon_name(name))
+  Variant::from(names).downcast().ok()
 }
 
 // A GTK accelerator wraps each modifier in angle brackets, as in "<Primary><Shift>s".

@@ -11,7 +11,8 @@ pub enum MenuItem {
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct MenuEntry {
   pub label: String,
-  pub icon: Option<String>,
+  /// Theme icon names in the app's order of preference.
+  pub icons: Vec<String>,
   pub enabled: bool,
   pub toggle: Option<Toggle>,
   pub shortcut: Option<String>,
