@@ -565,14 +565,14 @@ dependencies = [
 
 [[package]]
 name = "niri-global-menu"
-version = "0.1.1"
+version = "0.1.2"
 dependencies = [
  "niri-global-menu-core",
 ]
 
 [[package]]
 name = "niri-global-menu-core"
-version = "0.1.1"
+version = "0.1.2"
 dependencies = [
  "niri-ipc",
  "thiserror 2.0.21",
@@ -582,7 +582,7 @@ dependencies = [
 
 [[package]]
 name = "niri-global-menu-waybar"
-version = "0.1.1"
+version = "0.1.2"
 dependencies = [
  "async-channel",
  "niri-global-menu-core",
