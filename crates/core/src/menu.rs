@@ -2,6 +2,7 @@ mod changes;
 mod item;
 mod label;
 mod protocol;
+mod separators;
 mod shortcut;
 
 pub(crate) use changes::{ChangeOrigin, forward_menu_changes};

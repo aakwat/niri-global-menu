@@ -1,6 +1,6 @@
 use zbus::Connection;
 
-use super::{ItemAction, MenuItem};
+use super::{ItemAction, MenuItem, separators::without_stray_separators};
 use crate::{
   Error, Result,
   appmenu::{MenuRef, Protocol},
@@ -8,10 +8,11 @@ use crate::{
 };
 
 pub(crate) fn read_menu(connection: &Connection, menu: &MenuRef) -> Result<Vec<MenuItem>> {
-  match &menu.protocol {
+  let items = match &menu.protocol {
     Protocol::DBusMenu => dbusmenu::read_menu(connection, menu),
     Protocol::GtkMenus { actions } => gtkmenu::read_menu(connection, menu, actions),
-  }
+  }?;
+  Ok(without_stray_separators(items))
 }
 
 pub(crate) fn prime_menu(connection: &Connection, menu: &MenuRef) -> Result<()> {
