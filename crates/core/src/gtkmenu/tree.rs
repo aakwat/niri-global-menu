@@ -1,6 +1,6 @@
 use std::collections::HashMap;
 
-use zbus::OwnedVariant;
+use zbus::{OwnedVariant, Variant};
 
 use super::{
   fetch::{Menus, action_name, section_of, submenu_of, text},
@@ -84,7 +84,7 @@ fn icon_of(attributes: &Attributes) -> Option<String> {
   if kind != THEMED_ICON {
     return None;
   }
-  let names: Vec<String> = names.try_into().ok()?;
+  let names: Vec<String> = Variant::from(names).downcast().ok()?;
   names.iter().find_map(|name| icon_name(name))
 }
 

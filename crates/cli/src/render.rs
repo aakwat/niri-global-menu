@@ -62,7 +62,11 @@ fn entry_line(entry: &MenuEntry, numbered: &mut usize) -> String {
     .shortcut
     .as_ref()
     .map_or_else(String::new, |shortcut| format!("  ({shortcut})"));
-  format!("{mark}{}{shortcut}{state}{number}", entry.label)
+  let icon = entry
+    .icon
+    .as_ref()
+    .map_or_else(String::new, |icon| format!("  [{icon}]"));
+  format!("{mark}{}{icon}{shortcut}{state}{number}", entry.label)
 }
 
 fn as_entry(item: &MenuItem) -> Option<&MenuEntry> {
