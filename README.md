@@ -7,7 +7,8 @@ A global application menu for [niri](https://github.com/YaLTeR/niri) and
 - Follows niri's focused window.
 - Reads both menu protocols apps use on Linux: DBusMenu (Qt, Firefox) and
   GTK menus (`org.gtk.Menus`).
-- Dropdowns, submenus, checkboxes and disabled items.
+- Dropdowns, submenus, checkboxes, radio items, disabled items and keyboard
+  shortcut hints (`⇧⌃Z`).
 - Clicking an item activates it in the app.
 - Styled with your normal Waybar CSS.
 
@@ -64,17 +65,45 @@ Restart Waybar. Focus an app that has a menu and it appears in the bar.
 ## Style it
 
 The bar entry is a GTK `menubar` and each dropdown is a GTK `menu`. Both carry
-the class `global-menu`.
+the class `global-menu`. Shortcut hints carry the class `shortcut`.
 
 ```css
-menubar.global-menu { background: transparent; border: none; box-shadow: none; }
-menubar.global-menu > menuitem { padding: 0 8px; color: #a89984; }
-menubar.global-menu > menuitem:hover { color: #fbf1c7; }
+menubar.global-menu {
+  background: transparent;
+  border: none;
+  box-shadow: none;
+}
 
-menu.global-menu { background-color: rgba(29, 32, 33, 0.9); padding: 4px 0; }
-menu.global-menu menuitem { padding: 4px 12px; color: #a89984; }
-menu.global-menu menuitem:hover { color: #fbf1c7; }
-menu.global-menu menuitem:disabled { color: #665c54; }
+menubar.global-menu > menuitem {
+  padding: 0 8px;
+  color: #a89984;
+}
+
+menubar.global-menu > menuitem:hover {
+  color: #fbf1c7;
+}
+
+menu.global-menu {
+  background-color: rgba(29, 32, 33, 0.9);
+  padding: 4px 0;
+}
+
+menu.global-menu menuitem {
+  padding: 4px 12px;
+  color: #a89984;
+}
+
+menu.global-menu menuitem:hover {
+  color: #fbf1c7;
+}
+
+menu.global-menu menuitem:disabled {
+  color: #665c54;
+}
+
+menu.global-menu .shortcut {
+  color: #665c54;
+}
 ```
 
 ## App support
