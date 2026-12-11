@@ -8,7 +8,8 @@ A global application menu for [niri](https://github.com/YaLTeR/niri) and
 
 - Follows niri's focused window.
 - Reads both menu protocols apps use on Linux: DBusMenu (Qt, Firefox) and
-  GTK menus (`org.gtk.Menus`).
+  GTK menus (`org.gtk.Menus`). An app must publish its menu over one of them;
+  most Qt apps do, many GTK apps do not (see [App support](#app-support)).
 - Dropdowns, submenus, checkboxes, radio items, disabled items, keyboard
   shortcut hints (`⇧⌃Z`) and item icons from your icon theme.
 - Clicking an item activates it in the app.
