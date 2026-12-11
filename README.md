@@ -8,8 +8,7 @@ A global application menu for [niri](https://github.com/YaLTeR/niri) and
 
 - Follows niri's focused window.
 - Reads both menu protocols apps use on Linux: DBusMenu (Qt, Firefox) and
-  GTK menus (`org.gtk.Menus`). An app must publish its menu over one of them;
-  most Qt apps do, many GTK apps do not (see [App support](#app-support)).
+  GTK menus (`org.gtk.Menus`).
 - Dropdowns, submenus, checkboxes, radio items, disabled items, keyboard
   shortcut hints (`⇧⌃Z`) and item icons from your icon theme.
 - Clicking an item activates it in the app.
@@ -118,9 +117,7 @@ restart the app.
 | App | Status | What it needs |
 | --- | --- | --- |
 | Qt apps (FeatherPad, ...) | Works | Nothing |
-| Qt file managers (PCManFM-Qt) | Works | Nothing |
-| GTK apps with a widget menu bar (Nemo, ...) | Not supported | They draw the menu inside the window and publish nothing |
-| GNOME apps without a menu bar (Files, ...) | Not supported | They have no menu to publish |
+| Other GTK apps (Nemo, GNOME Files, ...) | Not supported | They publish no menu |
 | LibreOffice (GTK) | Works | Keep the Standard Toolbar interface. The menu also stays inside the window; the Tabbed interface hides it there and from the bar as well. |
 | LibreOffice (Qt 6) | Works | Start it with `SAL_USE_VCLPLUGIN=qt6` |
 | Firefox, LibreWolf | Works | See below |
