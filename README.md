@@ -118,6 +118,9 @@ restart the app.
 | App | Status | What it needs |
 | --- | --- | --- |
 | Qt apps (FeatherPad, ...) | Works | Nothing |
+| Qt file managers (PCManFM-Qt) | Works | Nothing |
+| GTK apps with a widget menu bar (Nemo, ...) | Not supported | They draw the menu inside the window and publish nothing |
+| GNOME apps without a menu bar (Files, ...) | Not supported | They have no menu to publish |
 | LibreOffice (GTK) | Works | Keep the Standard Toolbar interface. The menu also stays inside the window; the Tabbed interface hides it there and from the bar as well. |
 | LibreOffice (Qt 6) | Works | Start it with `SAL_USE_VCLPLUGIN=qt6` |
 | Firefox, LibreWolf | Works | See below |
